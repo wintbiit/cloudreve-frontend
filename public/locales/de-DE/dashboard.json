@@ -1298,6 +1298,7 @@
     "originUserGroupDes": "Benutzergruppe, zu der der Benutzer vor dem Kauf der aktuellen Gruppe gehörte. Die aktuelle Gruppe kehrt nach Ablauf zu dieser Gruppe zurück.",
     "noOriginUserGroup": "Nein",
     "groupExpired": "Gruppen-Ablaufdatum",
+    "primaryGroup": "Primäre Gruppe",
     "groupExpiredDes": "ISO8601-Format des Gruppen-Ablaufdatums, leer lassen bedeutet, dass die aktuelle Gruppe dauerhaft gültig ist.",
     "openUserFiles": "Benutzerdateien öffnen",
     "id": "ID",

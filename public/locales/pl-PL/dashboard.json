@@ -1293,6 +1293,7 @@
     "originUserGroupDes": "Grupa użytkownika, do której użytkownik należał przed zakupem bieżącej grupy; bieżąca grupa powróci do tej grupy po wygaśnięciu.",
     "noOriginUserGroup": "Brak",
     "groupExpired": "Data wygaśnięcia grupy",
+    "primaryGroup": "Grupa podstawowa",
     "groupExpiredDes": "Data wygaśnięcia grupy w formacie ISO8601, pozostawienie pustego oznacza, że grupa jest stała.",
     "openUserFiles": "Otwórz pliki użytkownika",
     "id": "ID",

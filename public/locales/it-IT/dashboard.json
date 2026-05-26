@@ -1290,6 +1290,7 @@
     "originUserGroupDes": "Gruppo utenti a cui l'utente appartiene prima di acquistare il gruppo corrente, il gruppo corrente tornerà a questo gruppo dopo la scadenza.",
     "noOriginUserGroup": "No",
     "groupExpired": "Data scadenza gruppo",
+    "primaryGroup": "Gruppo principale",
     "groupExpiredDes": "Data scadenza gruppo in formato ISO8601, lascia vuoto significa che il gruppo è permanente.",
     "openUserFiles": "Apri file utente",
     "id": "ID",

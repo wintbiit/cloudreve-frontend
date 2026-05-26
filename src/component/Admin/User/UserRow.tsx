@@ -106,6 +106,7 @@ const UserRow = ({ user, loading, deleting, selected, onDelete, onDetails, onSel
   const stopPropagation = (e: React.MouseEvent<HTMLElement>) => {
     e.stopPropagation();
   };
+  const primaryGroup = user?.groups?.find((group) => group.is_primary);
 
   return (
     <TableRow hover key={user?.id} sx={{ cursor: "pointer" }} onClick={onRowClick} selected={selected}>
@@ -156,10 +157,10 @@ const UserRow = ({ user, loading, deleting, selected, onDelete, onDetails, onSel
           <Link
             onClick={stopPropagation}
             component={RouterLink}
-            to={`/admin/group/${user?.edges?.group?.id}`}
+            to={`/admin/group/${primaryGroup?.id}`}
             underline="hover"
           >
-            {user?.edges?.group?.name}
+            {primaryGroup?.name}
           </Link>
         </NoWrapTypography>
       </NoWrapTableCell>

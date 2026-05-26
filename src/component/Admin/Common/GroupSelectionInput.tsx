@@ -1,4 +1,4 @@
-import { ListItemText } from "@mui/material";
+import { Checkbox, ListItemText } from "@mui/material";
 import FormControl from "@mui/material/FormControl";
 import { useEffect, useState } from "react";
 import { getGroupList } from "../../../api/api";
@@ -13,6 +13,14 @@ export interface GroupSelectionInputProps {
   onChangeGroup?: (group?: GroupEnt) => void;
   emptyValue?: string;
   emptyText?: string;
+  fullWidth?: boolean;
+  required?: boolean;
+}
+
+export interface GroupMultiSelectionInputProps {
+  value: string[];
+  onChange: (value: string[]) => void;
+  onGroupsLoaded?: (groups: GroupEnt[]) => void;
   fullWidth?: boolean;
   required?: boolean;
 }
@@ -92,3 +100,72 @@ const GroupSelectionInput = ({
 };
 
 export default GroupSelectionInput;
+
+export const GroupMultiSelectionInput = ({
+  value,
+  onChange,
+  onGroupsLoaded,
+  fullWidth,
+  required,
+}: GroupMultiSelectionInputProps) => {
+  const dispatch = useAppDispatch();
+  const [loading, setLoading] = useState(true);
+  const [groups, setGroups] = useState<GroupEnt[]>([]);
+
+  useEffect(() => {
+    setLoading(true);
+    dispatch(
+      getGroupList({
+        page_size: 1000,
+        page: 1,
+        order_by: "id",
+        order_direction: "asc",
+      }),
+    )
+      .then((res) => {
+        setGroups(res.groups);
+        onGroupsLoaded?.(res.groups);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  const selectableGroups = groups.filter((g) => g.id != AnonymousGroupId);
+  const selectedNames = selectableGroups
+    .filter((g) => value.includes(g.id.toString()))
+    .map((g) => g.name)
+    .join(", ");
+
+  return (
+    <FormControl fullWidth={fullWidth}>
+      <DenseSelect
+        multiple
+        disabled={loading}
+        value={value}
+        onChange={(e) => {
+          const nextValue = e.target.value;
+          onChange(typeof nextValue === "string" ? nextValue.split(",") : (nextValue as string[]));
+        }}
+        required={required}
+        renderValue={() => selectedNames}
+      >
+        {selectableGroups.map((g) => {
+          const groupID = g.id.toString();
+          return (
+            <SquareMenuItem value={groupID} key={groupID}>
+              <Checkbox checked={value.includes(groupID)} size="small" />
+              <ListItemText
+                slotProps={{
+                  primary: { variant: "body2" },
+                }}
+              >
+                {g.name}
+              </ListItemText>
+            </SquareMenuItem>
+          );
+        })}
+      </DenseSelect>
+    </FormControl>
+  );
+};

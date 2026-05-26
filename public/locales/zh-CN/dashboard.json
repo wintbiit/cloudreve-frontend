@@ -1293,6 +1293,7 @@
     "originUserGroupDes": "用户在购买用户组前所属的用户组，当前用户组到期后会回退到此用户组。",
     "noOriginUserGroup": "无",
     "groupExpired": "用户组过期日期",
+    "primaryGroup": "主用户组",
     "groupExpiredDes": "ISO8601 格式的用户组到期日期，留空表示当前用户组永久有效。",
     "openUserFiles": "打开用户文件",
     "id": "ID",

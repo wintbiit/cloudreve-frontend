@@ -1291,6 +1291,7 @@
     "originUserGroupDes": "Grupo de usuários ao qual o usuário pertencia antes de comprar o grupo atual, o grupo atual reverterá para este grupo após a expiração.",
     "noOriginUserGroup": "Não",
     "groupExpired": "Data de expiração do grupo",
+    "primaryGroup": "Grupo principal",
     "groupExpiredDes": "Data de expiração do grupo no formato ISO8601, deixe em branco significa que o grupo é permanente.",
     "openUserFiles": "Abrir arquivos do usuário",
     "id": "ID",

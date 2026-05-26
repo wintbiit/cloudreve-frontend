@@ -1293,6 +1293,7 @@
     "originUserGroupDes": "ユーザーがユーザーグループを購入する前に所属していたユーザーグループ。現在のユーザーグループが期限切れになるとこのユーザーグループに戻ります。",
     "noOriginUserGroup": "なし",
     "groupExpired": "ユーザーグループ有効期限",
+    "primaryGroup": "プライマリグループ",
     "groupExpiredDes": "ISO8601形式のユーザーグループ有効期限。空欄の場合は、現在のユーザーグループは永久に有効です。",
     "openUserFiles": "ユーザーファイルを開く",
     "id": "ID",

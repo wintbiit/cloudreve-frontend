@@ -1293,6 +1293,7 @@
     "originUserGroupDes": "使用者在購買使用者組前所屬的使用者組，當前使用者組到期後會回退到此使用者組。",
     "noOriginUserGroup": "無",
     "groupExpired": "使用者組過期日期",
+    "primaryGroup": "主要使用者組",
     "groupExpiredDes": "ISO8601 格式的使用者組到期日期，留空表示當前使用者組永久有效。",
     "openUserFiles": "開啟使用者檔案",
     "id": "ID",

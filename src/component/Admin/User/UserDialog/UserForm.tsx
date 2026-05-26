@@ -17,7 +17,7 @@ import { useSnackbar } from "notistack";
 import { useCallback, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { sendCalibrateUserStorage } from "../../../../api/api";
-import { UserStatus } from "../../../../api/dashboard";
+import { AdminUserGroup, GroupEnt, User, UserStatus } from "../../../../api/dashboard";
 import { useAppDispatch } from "../../../../redux/hooks";
 import { DefaultCloseAction } from "../../../Common/Snackbar/snackbar";
 import { DenseFilledTextField, DenseSelect, SecondaryButton } from "../../../Common/StyledComponents";
@@ -26,7 +26,7 @@ import { SquareMenuItem } from "../../../FileManager/ContextMenu/ContextMenu";
 import Delete from "../../../Icons/Delete";
 import SettingForm, { ProChip } from "../../../Pages/Setting/SettingForm";
 import { CapacityBar } from "../../../Pages/Setting/StorageSetting";
-import GroupSelectionInput from "../../Common/GroupSelectionInput";
+import { GroupMultiSelectionInput } from "../../Common/GroupSelectionInput";
 import ProDialog from "../../Common/ProDialog";
 import { NoMarginHelperText } from "../../Settings/Settings";
 import { UserDialogContext } from "./UserDialog";
@@ -39,6 +39,7 @@ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loa
   const { t } = useTranslation("dashboard");
   const { formRef, values, setUser } = useContext(UserDialogContext);
   const [proOpen, setProOpen] = useState(false);
+  const [availableGroups, setAvailableGroups] = useState<GroupEnt[]>([]);
 
   const removeAvatar = useCallback(() => {
     setUser((prev) => ({ ...prev, avatar: undefined }));
@@ -66,8 +67,41 @@ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loa
   );
 
   const onGroupChange = useCallback(
-    (value: string) => {
-      setUser((prev) => ({ ...prev, group_users: parseInt(value) }));
+    (value: string[]) => {
+      const groupIds = value.map((v) => parseInt(v)).filter((v) => !Number.isNaN(v));
+      setUser((prev) => ({ ...prev, groups: syncGroups(prev.groups ?? [], availableGroups, groupIds) }));
+    },
+    [availableGroups, setUser],
+  );
+
+  const onPrimaryGroupChange = useCallback(
+    (e: SelectChangeEvent<unknown>) => {
+      const primaryGroupID = Number(e.target.value);
+      setUser((prev) => ({
+        ...prev,
+        groups: (prev.groups ?? []).map((group) => ({
+          ...group,
+          is_primary: group.id === primaryGroupID,
+          expires_at: group.id === primaryGroupID ? undefined : group.expires_at,
+        })),
+      }));
+    },
+    [setUser],
+  );
+
+  const onGroupExpiresChange = useCallback(
+    (groupID: number, value: string) => {
+      setUser((prev) => ({
+        ...prev,
+        groups: (prev.groups ?? []).map((group) =>
+          group.id === groupID
+            ? {
+                ...group,
+                expires_at: value ? new Date(value).toISOString() : undefined,
+              }
+            : group,
+        ),
+      }));
     },
     [setUser],
   );
@@ -106,6 +140,10 @@ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loa
     },
     [dispatch, values.id],
   );
+
+  const groups = values.groups ?? [];
+  const selectedIDs = groups.map((group) => group.id);
+  const primaryGroupID = groups.find((group) => group.is_primary)?.id;
 
   return (
     <Box component={"form"} ref={formRef} onSubmit={(e) => e.preventDefault()}>
@@ -180,8 +218,46 @@ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loa
                 </DenseSelect>
               </FormControl>
             </SettingForm>
-            <SettingForm title={t("user.group")} noContainer lgWidth={6}>
-              <GroupSelectionInput value={values.group_users?.toString() ?? ""} onChange={onGroupChange} fullWidth />
+            <SettingForm title={t("user.group")} noContainer lgWidth={12}>
+              <GroupMultiSelectionInput
+                value={selectedIDs.map((id) => id.toString())}
+                onChange={onGroupChange}
+                onGroupsLoaded={setAvailableGroups}
+                fullWidth
+                required
+              />
+            </SettingForm>
+            <SettingForm title={t("user.primaryGroup")} noContainer lgWidth={6}>
+              <FormControl fullWidth>
+                <DenseSelect value={primaryGroupID?.toString() ?? ""} onChange={onPrimaryGroupChange} required>
+                  {selectedIDs.map((groupID) => (
+                    <SquareMenuItem value={groupID.toString()} key={groupID}>
+                      <ListItemText slotProps={{ primary: { variant: "body2" } }}>
+                        {groupName(groupID, groups, availableGroups)}
+                      </ListItemText>
+                    </SquareMenuItem>
+                  ))}
+                </DenseSelect>
+              </FormControl>
+            </SettingForm>
+            <SettingForm title={t("user.groupExpired")} noContainer lgWidth={6}>
+              <Stack spacing={1}>
+                {groups.map((group) => (
+                  <Stack direction={isMobile ? "column" : "row"} spacing={1} key={group.id}>
+                    <Typography variant="body2" color="text.secondary" sx={{ minWidth: 120, pt: isMobile ? 0 : 1 }}>
+                      {groupName(group.id, groups, availableGroups)}
+                    </Typography>
+                    <DenseFilledTextField
+                      fullWidth
+                      type="datetime-local"
+                      value={group.is_primary ? "" : toDateTimeLocal(group.expires_at)}
+                      onChange={(e) => onGroupExpiresChange(group.id, e.target.value)}
+                      disabled={group.is_primary}
+                    />
+                  </Stack>
+                ))}
+              </Stack>
+              <NoMarginHelperText>{t("user.groupExpiredDes")}</NoMarginHelperText>
             </SettingForm>
             <SettingForm title={t("application:vas.points")} noContainer lgWidth={6} pro>
               <DenseFilledTextField
@@ -210,20 +286,6 @@ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loa
                 type={"password"}
               />
             </SettingForm>
-            <SettingForm title={t("user.originUserGroup")} noContainer lgWidth={6} pro>
-              <GroupSelectionInput
-                value={" "}
-                onChange={() => {}}
-                emptyText={t("user.noOriginUserGroup")}
-                emptyValue={" "}
-                fullWidth
-              />
-              <NoMarginHelperText>{t("user.originUserGroupDes")}</NoMarginHelperText>
-            </SettingForm>
-            <SettingForm title={t("user.groupExpired")} noContainer lgWidth={6} pro>
-              <DenseFilledTextField fullWidth value={""} />
-              <NoMarginHelperText>{t("user.groupExpiredDes")}</NoMarginHelperText>
-            </SettingForm>
             <SettingForm title={t("user.createdAt")} noContainer lgWidth={6}>
               <DenseFilledTextField
                 fullWidth
@@ -246,6 +308,43 @@ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loa
       </Stack>
     </Box>
   );
+};
+
+const syncGroups = (current: AdminUserGroup[], available: GroupEnt[], groupIDs: number[]): AdminUserGroup[] => {
+  const currentPrimaryID = current.find((group) => group.is_primary)?.id;
+  const primaryID = currentPrimaryID && groupIDs.includes(currentPrimaryID) ? currentPrimaryID : groupIDs[0];
+  return groupIDs.map((groupID) => {
+    const existing = current.find((group) => group.id === groupID);
+    const loaded = available.find((group) => group.id === groupID);
+    return {
+      ...loaded,
+      ...existing,
+      id: groupID,
+      name: existing?.name ?? loaded?.name ?? `#${groupID}`,
+      edges: existing?.edges ?? loaded?.edges ?? {},
+      is_primary: groupID === primaryID,
+      expires_at: groupID === primaryID ? undefined : existing?.expires_at,
+    };
+  });
+};
+
+const groupName = (groupID: number, selectedGroups: AdminUserGroup[], availableGroups: GroupEnt[]) => {
+  const group =
+    selectedGroups.find((candidate) => candidate.id === groupID) ??
+    availableGroups.find((candidate) => candidate.id === groupID);
+  return group?.name ?? `#${groupID}`;
+};
+
+const toDateTimeLocal = (value?: string) => {
+  if (!value) {
+    return "";
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 };
 
 export default UserForm;

@@ -28,6 +28,7 @@ const defaultUser: User = {
   id: 0,
   nick: "",
   email: "",
+  groups: [],
   edges: {},
 };
 
@@ -135,6 +136,7 @@ const UserDialog = ({ open, onClose, userID, onUpdated }: UserDialogProps) => {
                 addEndListener={(node, done) => node.addEventListener("transitionend", done, false)}
                 classNames="fade"
                 key={`${loading}`}
+                timeout={300}
               >
                 <Box>
                   {loading && (

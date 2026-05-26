@@ -19,7 +19,7 @@ export interface User {
   created_at: any /* time.Time */;
   preferred_theme?: string;
   anonymous?: boolean;
-  group?: Group;
+  groups?: Group[];
   pined?: PinedFile[];
   language?: string;
   disable_view_sync?: boolean;
@@ -31,6 +31,7 @@ export interface Group {
   permission?: string;
   direct_link_batch_size?: number;
   trash_retention?: number;
+  is_primary?: boolean;
 }
 
 export interface PinedFile {

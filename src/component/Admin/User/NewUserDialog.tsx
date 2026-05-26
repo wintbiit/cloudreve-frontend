@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { upsertUser } from "../../../api/api";
-import { User, UserStatus } from "../../../api/dashboard";
+import { AdminUserGroup, User, UserStatus } from "../../../api/dashboard";
 import { useAppDispatch } from "../../../redux/hooks";
 import { DenseFilledTextField } from "../../Common/StyledComponents";
 import DraggableDialog from "../../Dialogs/DraggableDialog";
@@ -23,7 +23,7 @@ const defaultUser: User = {
   nick: "",
   password: "",
   status: UserStatus.active,
-  group_users: 2,
+  groups: [{ id: 2, name: "", edges: {}, is_primary: true }],
 };
 
 const NewUserDialog = ({ open, onClose, onCreated }: NewUserDialogProps) => {
@@ -46,10 +46,15 @@ const NewUserDialog = ({ open, onClose, onCreated }: NewUserDialogProps) => {
       return;
     }
 
-    let newUser = { ...user, nick: user.email.split("@")[0] };
+    const newUser = { ...user, nick: user.email.split("@")[0] };
 
     setLoading(true);
-    dispatch(upsertUser({ user: newUser, password: user.password }))
+    dispatch(
+      upsertUser({
+        user: newUser,
+        password: user.password,
+      }),
+    )
       .then((r) => {
         onCreated(r);
         onClose();
@@ -102,8 +107,11 @@ const NewUserDialog = ({ open, onClose, onCreated }: NewUserDialogProps) => {
             <SettingForm title={t("user.group")} lgWidth={12}>
               <GroupSelectionInput
                 required
-                value={user.group_users?.toString() ?? ""}
-                onChange={(e) => setUser({ ...user, group_users: parseInt(e) })}
+                value={primaryGroup(user)?.id?.toString() ?? ""}
+                onChange={(e) => {
+                  const groupID = parseInt(e);
+                  setUser({ ...user, groups: [{ id: groupID, name: "", edges: {}, is_primary: true }] });
+                }}
                 fullWidth
               />
             </SettingForm>
@@ -113,5 +121,7 @@ const NewUserDialog = ({ open, onClose, onCreated }: NewUserDialogProps) => {
     </DraggableDialog>
   );
 };
+
+const primaryGroup = (user: User): AdminUserGroup | undefined => user.groups.find((group) => group.is_primary);
 
 export default NewUserDialog;

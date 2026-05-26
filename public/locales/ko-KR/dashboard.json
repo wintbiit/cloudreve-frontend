@@ -1291,6 +1291,7 @@
     "originUserGroupDes": "사용자가 사용자 그룹을 구매하기 전에 속했던 사용자 그룹으로, 현재 사용자 그룹이 만료되면 이 사용자 그룹으로 되돌아갑니다.",
     "noOriginUserGroup": "없음",
     "groupExpired": "사용자 그룹 만료일",
+    "primaryGroup": "기본 그룹",
     "groupExpiredDes": "ISO8601 형식의 사용자 그룹 만료일로, 비워두면 현재 사용자 그룹이 영구적으로 유효합니다.",
     "openUserFiles": "사용자 파일 열기",
     "id": "ID",

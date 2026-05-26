@@ -45,6 +45,7 @@ export interface GroupEnt extends CommonMixin {
   max_storage?: number;
   speed_limit?: number;
   permissions?: string;
+  is_primary?: boolean;
   edges: {
     storage_policies?: StoragePolicy;
   };
@@ -248,13 +249,11 @@ export interface User extends CommonMixin {
   storage?: number;
   avatar?: string;
   credit?: number;
-  group_expires?: string;
   notify_date?: string;
-  group_users?: number;
   previous_group?: number;
   unmanaged_email?: boolean;
+  groups: AdminUserGroup[];
   edges: {
-    group?: GroupEnt;
     storage_policy?: StoragePolicy;
     openid?: OpenID[];
     passkey?: Passkey[];
@@ -263,6 +262,10 @@ export interface User extends CommonMixin {
   hash_id?: string;
   two_fa_enabled?: boolean;
   capacity?: Capacity;
+}
+
+export interface AdminUserGroup extends GroupEnt {
+  expires_at?: string;
 }
 
 export interface OpenID extends CommonMixin {

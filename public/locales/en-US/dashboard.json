@@ -1293,6 +1293,7 @@
     "originUserGroupDes": "User group that the user belongs to before purchasing the current group, the current group will revert to this group after expiration.",
     "noOriginUserGroup": "No",
     "groupExpired": "Group expired date",
+    "primaryGroup": "Primary group",
     "groupExpiredDes": "ISO8601 format group expired date, leave blank means the group is permanent.",
     "openUserFiles": "Open user files",
     "id": "ID",

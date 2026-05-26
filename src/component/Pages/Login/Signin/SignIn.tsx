@@ -447,6 +447,7 @@ const EmailLogin = ({ oauthConsent }: SignInProps) => {
             addEndListener={(node, done) => node.addEventListener("transitionend", done, false)}
             classNames="side"
             key={phase}
+            timeout={300}
           >
             <Box>
               {phase === EmailLoginPhase.CollectPassword && (
